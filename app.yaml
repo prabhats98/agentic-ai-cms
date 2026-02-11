@@ -1,0 +1,28 @@
+# Specifies the App Engine environment and runtime
+runtime: nodejs18 # You can use any recent Node.js version
+
+# Controls the scaling and instance class. F1 is the smallest and most cost-effective.
+instance_class: F1
+
+# Defines how URL requests are handled by your app
+handlers:
+  # Serve all static files from the 'build/static' folder
+  - url: /static
+    static_dir: build/static
+
+  # Serve other common static files like manifest.json, logos, etc.
+  - url: /(.*\.(json|ico|png|svg|jpg|jpeg|txt))$
+    static_files: build/\1
+    upload: build/(.*\.(json|ico|png|svg|jpg|jpeg|txt))$
+
+  # This is the most important part for Single Page Applications (SPAs) like React.
+  # It routes all other requests to your main index.html file,
+  # allowing React Router to handle the client-side routing.
+  - url: /.*
+    static_files: build/index.html
+    upload: build/index.html
+
+# (Optional but Recommended) Set environment variables for your frontend app.
+# Your React code can access these with `process.env.REACT_APP_API_BASE_URL`.
+env_variables:
+  REACT_APP_API_BASE_URL: 'https://agentic-backend-api-113875395623.us-central1.run.app' 

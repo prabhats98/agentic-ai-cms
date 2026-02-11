@@ -1,0 +1,109 @@
+.contract-list-page {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+}
+
+.loading-container p {
+  margin: 0;
+  color: #666;
+  font-size: 16px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.no-data p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.contracts-table {
+  margin-top: 16px;
+}
+
+/* Version indicators for contract names */
+.contract-name-with-versions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.version-indicator {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  font-weight: 500;
+}
+
+/* Material-UI table overrides */
+.contracts-table .MuiTableContainer-root {
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.contracts-table .MuiTableHead-root .MuiTableCell-root {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.contracts-table .MuiTableBody-root .MuiTableRow-root:hover {
+  background: #f8f9fa;
+}
+
+.contracts-table .MuiTableBody-root .MuiTableCell-root {
+  border-bottom: 1px solid #f1f3f4;
+  color: #333;
+}
+
+/* Search field styling */
+.contracts-table .MuiTextField-root {
+  margin-bottom: 16px;
+}
+
+/* Action buttons styling */
+.contracts-table .MuiIconButton-root {
+  margin: 0 4px;
+}
+
+/* Selection summary styling */
+.selection-summary {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+} 

@@ -1,0 +1,37 @@
+.container {
+  padding: 1rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.metaPaper {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+}
+.detailsPaper {
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+}
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+@media (min-width: 900px) {
+  .tabContent {
+    flex-direction: row;
+  }
+}
+.pdfViewer {
+  flex: 2;
+  min-height: 300px;
+  margin-bottom: 1rem;
+}
+.askGenie {
+  flex: 1;
+  min-height: 300px;
+} 

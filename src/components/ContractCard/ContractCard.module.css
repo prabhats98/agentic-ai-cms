@@ -1,0 +1,190 @@
+.contractCard {
+  margin: 16px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.contractCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.cardContent {
+  padding: 20px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.titleSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.contractIcon {
+  color: #1976d2;
+  font-size: 24px;
+}
+
+.contractName {
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.statusSection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.contractDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.versionInfo {
+  margin-top: 8px;
+}
+
+.versionChip {
+  font-size: 11px;
+}
+
+.versionSection {
+  margin: 16px 0;
+  padding: 12px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.renewalInfo {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e9ecef;
+}
+
+.cardActions {
+  padding: 16px 20px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Version-specific styling */
+.contractCard.originalVersion {
+  border-left: 4px solid #4caf50;
+}
+
+.contractCard.renewalVersion {
+  border-left: 4px solid #ff9800;
+}
+
+.contractCard.currentVersion {
+  border: 2px solid #1976d2;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .statusSection {
+    flex-wrap: wrap;
+  }
+  
+  .cardActions {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
+  
+  .cardActions button {
+    width: 100%;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .contractCard {
+    background-color: #2d2d2d;
+    border-color: #404040;
+  }
+  
+  .contractName {
+    color: #ffffff;
+  }
+  
+  .versionSection {
+    background-color: #3d3d3d;
+    border-color: #555555;
+  }
+  
+  .renewalInfo {
+    border-color: #555555;
+  }
+  
+  .cardActions {
+    background-color: #3d3d3d;
+    border-color: #555555;
+  }
+}
+
+/* Animation for status changes */
+.statusTransition {
+  transition: all 0.3s ease;
+}
+
+/* Loading state */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Accessibility */
+.contractCard:focus-within {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* Special states */
+.expired {
+  opacity: 0.7;
+  border-color: #f44336;
+}
+
+.pending {
+  border-color: #ff9800;
+}
+
+.active {
+  border-color: #4caf50;
+}

@@ -1,0 +1,76 @@
+.connectors-page {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+}
+
+.loading-container p {
+  margin: 0;
+  color: #666;
+  font-size: 16px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.no-data p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.connectors-table {
+  margin-top: 16px;
+}
+
+/* Material-UI table overrides */
+.connectors-table .MuiTableContainer-root {
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.connectors-table .MuiTableHead-root .MuiTableCell-root {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.connectors-table .MuiTableBody-root .MuiTableRow-root:hover {
+  background: #f8f9fa;
+}
+
+.connectors-table .MuiTableBody-root .MuiTableCell-root {
+  border-bottom: 1px solid #f1f3f4;
+  color: #333;
+}
+
+/* Action buttons styling */
+.connectors-table .MuiIconButton-root {
+  margin: 0 4px;
+} 

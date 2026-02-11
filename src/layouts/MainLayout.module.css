@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  min-height: 100vh;
+}
+.drawer {
+  width: 220px;
+  flex-shrink: 0;
+}
+.drawerPaper {
+  width: 220px;
+  box-sizing: border-box;
+  top: 0 !important;
+  height: 100vh;
+  box-shadow: none;
+  border-right: 1px solid #f0f0f0;
+  background: #fff;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd #f5f5f5;
+}
+.appBar {
+  z-index: 1201;
+}
+.main {
+  flex-grow: 1;
+  padding: 32px 24px 24px 24px;
+  background: #f8f9fb;
+  overflow-y: auto !important;
+  height: calc(100vh - 64px);
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd #f5f5f5;
+}
+@media (max-width: 600px) {
+  .main {
+    padding: 0.5rem;
+  }
+}
+
+/* Restore scrollbars for Chrome, Edge, Safari */
+.drawerPaper::-webkit-scrollbar,
+.main::-webkit-scrollbar {
+  width: 8px;
+  background: #f5f5f5;
+}
+.drawerPaper::-webkit-scrollbar-thumb,
+.main::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 8px;
+}
+.drawerPaper::-webkit-scrollbar-thumb:hover,
+.main::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
+/* Restore scrollbars for Firefox */
+.drawerPaper,
+.main {
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd #f5f5f5;
+}
+
+/* Remove gap between App Bar and Sidebar */
+:global(.MuiDrawer-paper) {
+  top: 0 !important;
+} 

@@ -1,0 +1,9 @@
+# This file prevents specified files from being uploaded to Cloud Build.
+
+# Node.js dependencies
+node_modules/
+
+# Git and local config
+.git/
+.gitignore
+README.md 
