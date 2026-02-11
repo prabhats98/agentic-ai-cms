@@ -1,0 +1,403 @@
+openapi: 3.0.3
+info:
+  title: AI Contract Management System API
+  version: 1.0.0
+  description: |
+    API for contract, clause, connector, taxonomy, file, and bulk management. Enhanced for UI and integration. Auth/user/notifications/audit endpoints are not included.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags: [System]
+      responses:
+        '200': {description: Healthy}
+  /status:
+    get:
+      summary: System status
+      tags: [System]
+      responses:
+        '200': {description: System status}
+  /contracts/:
+    get:
+      summary: List contracts
+      tags: [Contracts]
+      parameters:
+        - in: query
+          name: skip
+          schema: {type: integer, default: 0}
+        - in: query
+          name: limit
+          schema: {type: integer, default: 100}
+        - in: query
+          name: status
+          schema: {type: string}
+        - in: query
+          name: taxonomy_id
+          schema: {type: string}
+        - in: query
+          name: search
+          schema: {type: string}
+      responses:
+        '200':
+          description: List of contracts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contract'
+  /contracts/{contract_id}:
+    get:
+      summary: Get contract
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Contract, content: {application/json: {schema: {$ref: '#/components/schemas/Contract'}}}}
+        '404': {description: Not found}
+    put:
+      summary: Update contract
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Contract'}
+      responses:
+        '200': {description: Updated contract, content: {application/json: {schema: {$ref: '#/components/schemas/Contract'}}}}
+        '404': {description: Not found}
+    delete:
+      summary: Delete contract
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Deleted}
+        '404': {description: Not found}
+  /contracts/{contract_id}/status:
+    patch:
+      summary: Update contract status
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200': {description: Status updated}
+        '404': {description: Not found}
+  /contracts/{contract_id}/actions:
+    post:
+      summary: Execute contract action
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: {type: string}
+                payload: {type: object}
+      responses:
+        '200': {description: Action executed}
+        '404': {description: Not found}
+  /contracts/{contract_id}/download:
+    get:
+      summary: Download contract file
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: File download, content: {application/pdf: {schema: {type: string, format: binary}}}}
+        '404': {description: Not found}
+  /contracts/{contract_id}/file:
+    delete:
+      summary: Delete contract file
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: File deleted}
+        '404': {description: Not found}
+  /contracts/{contract_id}/extracted-clauses:
+    get:
+      summary: Get extracted clauses for contract
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Extracted clauses, content: {application/json: {schema: {$ref: '#/components/schemas/ContractExtractedClauses'}}}}
+        '404': {description: Not found}
+  /contract/{contract_id}/history:
+    get:
+      summary: Get contract state history
+      tags: [Contracts]
+      parameters:
+        - in: path
+          name: contract_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: State history}
+        '404': {description: Not found}
+  /upload/:
+    post:
+      summary: Upload contract
+      tags: [Contracts]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                taxonomy_id:
+                  type: string
+      responses:
+        '200': {description: Contract uploaded}
+  /clauses/:
+    get:
+      summary: List all clauses
+      tags: [Clauses]
+      responses:
+        '200': {description: List of clauses, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Clause'}}}}}
+    post:
+      summary: Create clause
+      tags: [Clauses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Clause'}
+      responses:
+        '200': {description: Clause created, content: {application/json: {schema: {$ref: '#/components/schemas/Clause'}}}}
+  /clauses/{clause_id}:
+    get:
+      summary: Get clause
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: clause_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Clause, content: {application/json: {schema: {$ref: '#/components/schemas/Clause'}}}}
+        '404': {description: Not found}
+    put:
+      summary: Update clause
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: clause_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Clause'}
+      responses:
+        '200': {description: Clause updated, content: {application/json: {schema: {$ref: '#/components/schemas/Clause'}}}}
+        '404': {description: Not found}
+    delete:
+      summary: Delete clause
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: clause_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Deleted}
+        '404': {description: Not found}
+  /clauses/search:
+    get:
+      summary: Search clauses
+      tags: [Clauses]
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema: {type: string}
+        - in: query
+          name: connector_id
+          schema: {type: string}
+        - in: query
+          name: content_type
+          schema: {type: string}
+        - in: query
+          name: skip
+          schema: {type: integer, default: 0}
+        - in: query
+          name: limit
+          schema: {type: integer, default: 100}
+      responses:
+        '200': {description: List of clauses, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Clause'}}}}}
+  /clauses/bulk-delete:
+    post:
+      summary: Bulk delete clauses
+      tags: [Clauses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        '200': {description: Bulk deleted}
+  /clauses/bulk-update:
+    put:
+      summary: Bulk update clauses
+      tags: [Clauses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+      responses:
+        '200': {description: Bulk updated}
+  /clauses/{clause_id}/mapping-rules:
+    get:
+      summary: Get clause mapping rules
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: clause_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Mapping rules}
+        '404': {description: Not found}
+    put:
+      summary: Update clause mapping rules
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: clause_id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MappingRules'
+      responses:
+        '200': {description: Mapping rules updated}
+        '404': {description: Not found}
+  /clauses/by-connector/{connector_id}:
+    get:
+      summary: Get clauses by connector
+      tags: [Clauses]
+      parameters:
+        - in: path
+          name: connector_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: List of clauses, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Clause'}}}}}
+  /clauses/signature-clauses:
+    get:
+      summary: Get signature clauses
+      tags: [Clauses]
+      responses:
+        '200': {description: List of signature clauses, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Clause'}}}}}
+components:
+  schemas:
+    Contract:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        description: {type: string}
+        filename: {type: string}
+        gcs_uri: {type: string}
+        taxonomy_id: {type: string}
+        status: {type: string}
+        uploaded_at: {type: string}
+        processed_at: {type: string}
+        file_size: {type: integer}
+        content_type: {type: string}
+        metadata: {type: object}
+    ContractExtractedClauses:
+      type: object
+      properties:
+        id: {type: string}
+        contract_id: {type: string}
+        clauses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtractedClause'
+        created_at: {type: string}
+        updated_at: {type: string}
+    ExtractedClause:
+      type: object
+      properties:
+        clause_name: {type: string}
+        clause_value: {type: string}
+        connector_id: {type: string}
+        redirect_to_system: {type: boolean}
+    Clause:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        description: {type: string}
+        connector_id: {type: string}
+        redirect_to_system: {type: boolean}
+        content_type: {type: string}
+        is_signature_clause: {type: boolean}
+        mapping_rules:
+          $ref: '#/components/schemas/MappingRules'
+    MappingRules:
+      type: object
+      properties:
+        operation: {type: string}
+        field_mapping:
+          type: object
+          additionalProperties: {type: string} 

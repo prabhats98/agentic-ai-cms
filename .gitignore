@@ -1,0 +1,566 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+#poetry.lock
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#pdm.lock
+#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
+#   in version control.
+#   https://pdm.fming.dev/#use-with-ide
+.pdm.toml
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#  be added to the global gitignore or merged into this project gitignore.  For a PyCharm
+#  project, it is recommended to include the following files in version control:
+#  - .idea/modules.xml
+#  - .idea/*.iml
+#  - .idea/misc.xml
+#  - .idea/vcs.xml
+#  - .idea/workspace.xml
+#  - .idea/tasks.xml
+#  - .idea/usage.statistics.xml
+#  - .idea/shelf
+#  - .idea/dictionaries
+#  - .idea/runConfigurations
+#  - .idea/inspectionProfiles
+#  - .idea/codeStyles
+#  - .idea/encodings.xml
+#  - .idea/scopes
+#  - .idea/deploymentTargetDropDown.xml
+#  - .idea/artifacts
+#  - .idea/libraries
+#  - .idea/jarRepositories.xml
+#  - .idea/compiler.xml
+#  - .idea/libraries with Maven
+#  - .idea/gradle.xml
+#  - .idea/kotlinc.xml
+#  - .idea/assetWizardSettings.xml
+#  - .idea/gradle
+#  - .idea/uiDesigner.xml
+#  - .idea/render.experimental.xml
+#  - .idea/markdown-navigator.xml
+#  - .idea/markdown-navigator-enh.xml
+#  - .idea/notificationSettings.xml
+#  - .idea/sonarlint
+#  - .idea/aws.xml
+#  - .idea/azureSettings.xml
+#  - .idea/azure
+#  - .idea/azure-explorer.xml
+#  - .idea/azure-toolkit.xml
+#  - .idea/azure-sdk.xml
+#  - .idea/azure-storage.xml
+#  - .idea/azure-functions.xml
+#  - .idea/azure-web-apps.xml
+#  - .idea/azure-cloud.xml
+#  - .idea/azure-docker.xml
+#  - .idea/azure-kubernetes.xml
+#  - .idea/azure-monitor.xml
+#  - .idea/azure-pipelines.xml
+#  - .idea/azure-resources.xml
+#  - .idea/azure-security.xml
+#  - .idea/azure-sql.xml
+#  - .idea/azure-cosmos.xml
+#  - .idea/azure-redis.xml
+#  - .idea/azure-service-bus.xml
+#  - .idea/azure-event-hubs.xml
+#  - .idea/azure-notification-hubs.xml
+#  - .idea/azure-cognitive-services.xml
+#  - .idea/azure-machine-learning.xml
+#  - .idea/azure-bot-service.xml
+#  - .idea/azure-logic-apps.xml
+#  - .idea/azure-power-bi.xml
+#  - .idea/azure-stream-analytics.xml
+#  - .idea/azure-data-factory.xml
+#  - .idea/azure-data-lake.xml
+#  - .idea/azure-hdinsight.xml
+#  - .idea/azure-synapse.xml
+#  - .idea/azure-purview.xml
+#  - .idea/azure-databricks.xml
+#  - .idea/azure-data-explorer.xml
+#  - .idea/azure-time-series-insights.xml
+#  - .idea/azure-digital-twins.xml
+#  - .idea/azure-maps.xml
+#  - .idea/azure-mixed-reality.xml
+#  - .idea/azure-remote-rendering.xml
+#  - .idea/azure-spatial-anchors.xml
+#  - .idea/azure-object-anchors.xml
+#  - .idea/azure-video-indexer.xml
+#  - .idea/azure-media-services.xml
+#  - .idea/azure-content-moderator.xml
+#  - .idea/azure-face.xml
+#  - .idea/azure-computer-vision.xml
+#  - .idea/azure-text-analytics.xml
+#  - .idea/azure-translator.xml
+#  - .idea/azure-speech-service.xml
+#  - .idea/azure-language-understanding.xml
+#  - .idea/azure-qna-maker.xml
+#  - .idea/azure-personalizer.xml
+#  - .idea/azure-anomaly-detector.xml
+#  - .idea/azure-form-recognizer.xml
+#  - .idea/azure-ink-recognizer.xml
+#  - .idea/azure-immersive-reader.xml
+#  - .idea/azure-metrics-advisor.xml
+#  - .idea/azure-immersion-reader.xml
+#  - .idea/azure-ink-recognizer.xml
+#  - .idea/azure-form-recognizer.xml
+#  - .idea/azure-anomaly-detector.xml
+#  - .idea/azure-personalizer.xml
+#  - .idea/azure-qna-maker.xml
+#  - .idea/azure-language-understanding.xml
+#  - .idea/azure-speech-service.xml
+#  - .idea/azure-translator.xml
+#  - .idea/azure-text-analytics.xml
+#  - .idea/azure-computer-vision.xml
+#  - .idea/azure-face.xml
+#  - .idea/azure-content-moderator.xml
+#  - .idea/azure-media-services.xml
+#  - .idea/azure-video-indexer.xml
+#  - .idea/azure-object-anchors.xml
+#  - .idea/azure-spatial-anchors.xml
+#  - .idea/azure-remote-rendering.xml
+#  - .idea/azure-mixed-reality.xml
+#  - .idea/azure-maps.xml
+#  - .idea/azure-digital-twins.xml
+#  - .idea/azure-time-series-insights.xml
+#  - .idea/azure-data-explorer.xml
+#  - .idea/azure-databricks.xml
+#  - .idea/azure-purview.xml
+#  - .idea/azure-synapse.xml
+#  - .idea/azure-hdinsight.xml
+#  - .idea/azure-data-lake.xml
+#  - .idea/azure-data-factory.xml
+#  - .idea/azure-stream-analytics.xml
+#  - .idea/azure-power-bi.xml
+#  - .idea/azure-logic-apps.xml
+#  - .idea/azure-bot-service.xml
+#  - .idea/azure-machine-learning.xml
+#  - .idea/azure-cognitive-services.xml
+#  - .idea/azure-notification-hubs.xml
+#  - .idea/azure-event-hubs.xml
+#  - .idea/azure-service-bus.xml
+#  - .idea/azure-redis.xml
+#  - .idea/azure-cosmos.xml
+#  - .idea/azure-sql.xml
+#  - .idea/azure-security.xml
+#  - .idea/azure-resources.xml
+#  - .idea/azure-pipelines.xml
+#  - .idea/azure-monitor.xml
+#  - .idea/azure-kubernetes.xml
+#  - .idea/azure-docker.xml
+#  - .idea/azure-cloud.xml
+#  - .idea/azure-web-apps.xml
+#  - .idea/azure-functions.xml
+#  - .idea/azure-storage.xml
+#  - .idea/azure-sdk.xml
+#  - .idea/azure-toolkit.xml
+#  - .idea/azure-explorer.xml
+#  - .idea/azure-settings.xml
+#  - .idea/aws.xml
+#  - .idea/sonarlint
+#  - .idea/notificationSettings.xml
+#  - .idea/markdown-navigator-enh.xml
+#  - .idea/markdown-navigator.xml
+#  - .idea/render.experimental.xml
+#  - .idea/uiDesigner.xml
+#  - .idea/gradle
+#  - .idea/gradle.xml
+#  - .idea/kotlinc.xml
+#  - .idea/assetWizardSettings.xml
+#  - .idea/libraries with Maven
+#  - .idea/compiler.xml
+#  - .idea/jarRepositories.xml
+#  - .idea/libraries
+#  - .idea/artifacts
+#  - .idea/deploymentTargetDropDown.xml
+#  - .idea/scopes
+#  - .idea/encodings.xml
+#  - .idea/codeStyles
+#  - .idea/inspectionProfiles
+#  - .idea/runConfigurations
+#  - .idea/dictionaries
+#  - .idea/shelf
+#  - .idea/usage.statistics.xml
+#  - .idea/tasks.xml
+#  - .idea/workspace.xml
+#  - .idea/vcs.xml
+#  - .idea/misc.xml
+#  - .idea/*.iml
+#  - .idea/modules.xml
+#  - .idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.tmp
+*.temp
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# AI/ML specific
+# Model files
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.pb
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.gguf
+*.ggml
+
+# TensorFlow
+*.ckpt*
+*.pb
+*.meta
+*.index
+*.data-*
+
+# PyTorch
+*.pth
+*.pt
+*.ckpt
+
+# Scikit-learn
+*.joblib
+
+# Hugging Face
+.cache/
+transformers_cache/
+huggingface/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data files
+*.csv
+*.json
+*.xml
+*.xlsx
+*.xls
+*.parquet
+*.feather
+*.hdf
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.mat
+*.arff
+*.libsvm
+*.svm
+*.txt
+*.tsv
+*.dat
+*.data
+
+# Logs
+logs/
+*.log
+log/
+*.out
+*.err
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+.temp/
+
+# Configuration files with sensitive data
+config.ini
+config.yaml
+config.yml
+secrets.json
+secrets.yaml
+secrets.yml
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Docker
+.dockerignore
+
+# Local development
+local_settings.py
+settings_local.py
+
+# API keys and credentials
+api_keys.txt
+credentials.json
+service_account.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Vertex AI specific
+vertex_ai_cache/
+gcp_credentials.json
+
+# Document AI specific
+document_ai_cache/
+document_ai_output/
+
+# Storage
+uploads/
+downloads/
+processed/
+raw/
+output/
+results/
+
+# Cache directories
+.cache/
+cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# IDE specific
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db 
