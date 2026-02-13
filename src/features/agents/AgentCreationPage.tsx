@@ -43,7 +43,9 @@ import {
   Storage as StorageIcon,
   Person as PersonIcon,
   Assistant as AssistantIcon,
+  Memory as MemoryIcon,
 } from '@mui/icons-material';
+import MemorySidebar from '../../components/MemorySidebar';
 import agentsApi, {
   AgentPlan,
   HttpTestResponse,
@@ -204,6 +206,17 @@ export default function AgentCreationPage() {
     user_can_override: boolean;
   } | null>(null);
   const [showOrchestratorPanel, setShowOrchestratorPanel] = useState(false);
+
+  // Memory Sidebar State
+  const [memorySidebarOpen, setMemorySidebarOpen] = useState(false);
+
+  // Code Testing State (Virtual Editor)
+  const [codeTestOutput, setCodeTestOutput] = useState<string>('');
+  const [codeTestError, setCodeTestError] = useState<string>('');
+  const [codeTestRunning, setCodeTestRunning] = useState(false);
+  const [codeTestTab, setCodeTestTab] = useState<'editor' | 'output' | 'terminal'>('editor');
+  const [terminalHistory, setTerminalHistory] = useState<Array<{type: 'input' | 'output' | 'error'; content: string; timestamp: Date}>>([]);
+  const [testInputJson, setTestInputJson] = useState<string>('{\n  "message": "Hello, test the agent"\n}');
 
   const loadScenarioIntoForm = useCallback((scenario?: PlanTestScenario | null, resetDirty = false) => {
     if (!scenario) return;
@@ -758,6 +771,109 @@ export default function AgentCreationPage() {
     }
   };
 
+  // Test code execution function
+  const runCodeTest = async () => {
+    if (!codeDraft.trim()) {
+      setCodeTestError('No code to test. Please generate or write some code first.');
+      return;
+    }
+    
+    setCodeTestRunning(true);
+    setCodeTestOutput('');
+    setCodeTestError('');
+    setCodeTestTab('output');
+    
+    // Add to terminal history
+    const timestamp = new Date();
+    setTerminalHistory(prev => [...prev, {
+      type: 'input',
+      content: `$ python agent.py --test`,
+      timestamp,
+    }]);
+    
+    try {
+      // Parse test input
+      let testInput = {};
+      try {
+        testInput = JSON.parse(testInputJson);
+      } catch {
+        testInput = { message: testInputJson };
+      }
+      
+      // Call backend to test the code
+      const response = await api.post('/api/agents/test-code', {
+        code: codeDraft,
+        test_input: testInput,
+        session_id: sessionId,
+      });
+      
+      const result = response.data;
+      
+      if (result.success) {
+        setCodeTestOutput(result.output || 'Code executed successfully with no output.');
+        setTerminalHistory(prev => [...prev, {
+          type: 'output',
+          content: result.output || '✓ Code executed successfully',
+          timestamp: new Date(),
+        }]);
+      } else {
+        setCodeTestError(result.error || 'Code execution failed');
+        setTerminalHistory(prev => [...prev, {
+          type: 'error',
+          content: result.error || 'Execution failed',
+          timestamp: new Date(),
+        }]);
+      }
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.detail || err.message || 'Failed to test code';
+      setCodeTestError(errorMsg);
+      setTerminalHistory(prev => [...prev, {
+        type: 'error',
+        content: errorMsg,
+        timestamp: new Date(),
+      }]);
+    } finally {
+      setCodeTestRunning(false);
+    }
+  };
+
+  // Syntax check function
+  const checkSyntax = async () => {
+    if (!codeDraft.trim()) return;
+    
+    setTerminalHistory(prev => [...prev, {
+      type: 'input',
+      content: `$ python -m py_compile agent.py`,
+      timestamp: new Date(),
+    }]);
+    
+    try {
+      const response = await api.post('/api/agents/check-syntax', {
+        code: codeDraft,
+      });
+      
+      if (response.data.valid) {
+        setTerminalHistory(prev => [...prev, {
+          type: 'output',
+          content: '✓ Syntax check passed - No errors found',
+          timestamp: new Date(),
+        }]);
+      } else {
+        setTerminalHistory(prev => [...prev, {
+          type: 'error',
+          content: `Syntax Error: ${response.data.error}`,
+          timestamp: new Date(),
+        }]);
+      }
+    } catch (err: any) {
+      setTerminalHistory(prev => [...prev, {
+        type: 'error',
+        content: `Check failed: ${err.message}`,
+        timestamp: new Date(),
+      }]);
+    }
+  };
+
   const commitAgent = async () => {
     if (!agentId) {
       setError('Agent ID not found. Please deploy the agent first.');
@@ -1290,6 +1406,22 @@ export default function AgentCreationPage() {
             />
           </Box>
         </Tooltip>
+
+        {/* Memory Sidebar Toggle Button */}
+        <Tooltip title="View Memory (Short-term & Long-term)">
+          <IconButton
+            onClick={() => setMemorySidebarOpen(true)}
+            sx={{
+              background: 'rgba(236, 72, 153, 0.2)',
+              color: '#ec4899',
+              '&:hover': {
+                background: 'rgba(236, 72, 153, 0.3)',
+              },
+            }}
+          >
+            <MemoryIcon sx={{ fontSize: 20 }} />
+          </IconButton>
+        </Tooltip>
         
         {isTyping && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1712,60 +1844,354 @@ export default function AgentCreationPage() {
   );
 
   const renderCodeStep = () => (
-    <Paper sx={{ p: 3, mb: 3 }}>
-      <Typography variant="subtitle1" gutterBottom>Generated Python Code</Typography>
+    <Paper sx={{ p: 0, mb: 3, overflow: 'hidden', borderRadius: 2, border: '1px solid rgba(99, 102, 241, 0.2)' }}>
+      {/* VS Code-like Header */}
+      <Box sx={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'space-between',
+        background: 'linear-gradient(135deg, #1e1e1e 0%, #252526 100%)',
+        borderBottom: '1px solid #3c3c3c',
+        px: 2,
+        py: 1,
+      }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ff5f56' }} />
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ffbd2e' }} />
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#27ca40' }} />
+          </Box>
+          <Typography variant="body2" sx={{ color: '#cccccc', fontFamily: 'monospace', fontSize: '0.85rem' }}>
+            agent.py — KRE Virtual Editor
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Chip 
+            size="small" 
+            label={codeDirty ? 'Modified' : 'Saved'} 
+            sx={{ 
+              bgcolor: codeDirty ? 'rgba(251, 191, 36, 0.2)' : 'rgba(52, 211, 153, 0.2)',
+              color: codeDirty ? '#fbbf24' : '#34d399',
+              fontSize: '0.7rem',
+            }} 
+          />
+        </Box>
+      </Box>
+
       {!code ? (
-        <Alert severity="info">Generate code to preview and edit it here.</Alert>
+        <Box sx={{ p: 4, textAlign: 'center', background: '#1e1e1e' }}>
+          <Alert severity="info" sx={{ maxWidth: 500, mx: 'auto' }}>
+            Generate code to preview and edit it here. The virtual editor provides VS Code-like experience with syntax highlighting and code testing.
+          </Alert>
+        </Box>
       ) : (
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-            <Button size="small" startIcon={<CopyIcon />} onClick={() => navigator.clipboard.writeText(codeDraft)} disabled={!codeDraft.trim()}>
-              Copy
-            </Button>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '75vh' }}>
+          {/* Toolbar */}
+          <Box sx={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            px: 2, 
+            py: 1,
+            background: '#252526',
+            borderBottom: '1px solid #3c3c3c',
+            flexWrap: 'wrap',
+            gap: 1,
+          }}>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              <Button 
+                size="small" 
+                startIcon={<CopyIcon />} 
+                onClick={() => navigator.clipboard.writeText(codeDraft)} 
+                disabled={!codeDraft.trim()}
+                sx={{ color: '#cccccc', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+              >
+                Copy
+              </Button>
+              <Divider orientation="vertical" flexItem sx={{ bgcolor: '#3c3c3c', mx: 1 }} />
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<PlayIcon />}
+                onClick={runCodeTest}
+                disabled={codeTestRunning || !codeDraft.trim()}
+                sx={{
+                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
+                }}
+              >
+                {codeTestRunning ? 'Running...' : 'Run Test'}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={checkSyntax}
+                sx={{ 
+                  color: '#818cf8', 
+                  borderColor: '#818cf8',
+                  '&:hover': { bgcolor: 'rgba(129, 140, 248, 0.1)', borderColor: '#a5b4fc' } 
+                }}
+              >
+                Check Syntax
+              </Button>
+            </Box>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <Button
+                size="small"
                 variant="outlined"
                 onClick={() => {
                   setCodeDraft(code ?? '');
                   setCodeDirty(false);
                 }}
                 disabled={!codeDirty}
+                sx={{ color: '#f87171', borderColor: '#f87171', '&:hover': { bgcolor: 'rgba(248, 113, 113, 0.1)' } }}
               >
-                Reset Changes
+                Reset
               </Button>
               <Button
+                size="small"
                 variant="contained"
                 onClick={saveCodeChanges}
                 disabled={codeSaving || !codeDirty}
+                sx={{
+                  background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                  '&:hover': { background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' },
+                }}
               >
                 {codeSaving ? 'Saving…' : 'Save Changes'}
               </Button>
             </Box>
           </Box>
-          <Editor
-            height="60vh"
-            defaultLanguage="python"
-            theme="vs-dark"
-            value={codeDraft}
-            onChange={(value) => {
-              const nextValue = value ?? '';
-              setCodeDraft(nextValue);
-              setCodeDirty(nextValue !== (code ?? ''));
-            }}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-            }}
-          />
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}>
-            <Button variant="outlined" onClick={() => setActiveStep(0)}>
-              Back to Prompt
-            </Button>
-            <Button variant="contained" onClick={() => setActiveStep(2)} disabled={!code}>
-              Continue to Validation
-            </Button>
+
+          {/* Main Editor Area with Split View */}
+          <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+            {/* Code Editor Panel */}
+            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', borderRight: '1px solid #3c3c3c' }}>
+              <Box sx={{ 
+                px: 2, 
+                py: 0.5, 
+                background: '#2d2d2d', 
+                borderBottom: '1px solid #3c3c3c',
+                display: 'flex',
+                gap: 1,
+              }}>
+                <Chip 
+                  size="small" 
+                  icon={<CodeIcon sx={{ fontSize: 14 }} />}
+                  label="agent.py" 
+                  sx={{ 
+                    bgcolor: '#1e1e1e', 
+                    color: '#cccccc',
+                    fontSize: '0.75rem',
+                    height: 24,
+                  }} 
+                />
+              </Box>
+              <Box sx={{ flex: 1 }}>
+                <Editor
+                  height="100%"
+                  defaultLanguage="python"
+                  theme="vs-dark"
+                  value={codeDraft}
+                  onChange={(value) => {
+                    const nextValue = value ?? '';
+                    setCodeDraft(nextValue);
+                    setCodeDirty(nextValue !== (code ?? ''));
+                  }}
+                  options={{
+                    minimap: { enabled: true, scale: 0.8 },
+                    fontSize: 14,
+                    fontFamily: "'Fira Code', 'Consolas', monospace",
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    lineNumbers: 'on',
+                    renderLineHighlight: 'all',
+                    cursorBlinking: 'smooth',
+                    smoothScrolling: true,
+                    padding: { top: 10 },
+                  }}
+                />
+              </Box>
+            </Box>
+
+            {/* Test Panel (Right Side) */}
+            <Box sx={{ width: 400, display: 'flex', flexDirection: 'column', background: '#1e1e1e' }}>
+              {/* Test Panel Tabs */}
+              <Tabs 
+                value={codeTestTab} 
+                onChange={(_, v) => setCodeTestTab(v)}
+                sx={{ 
+                  minHeight: 36,
+                  background: '#252526',
+                  '& .MuiTab-root': { 
+                    color: '#808080', 
+                    minHeight: 36, 
+                    fontSize: '0.75rem',
+                    textTransform: 'none',
+                    '&.Mui-selected': { color: '#cccccc' }
+                  },
+                  '& .MuiTabs-indicator': { bgcolor: '#6366f1' },
+                }}
+              >
+                <Tab value="editor" label="Test Input" />
+                <Tab value="output" label="Output" />
+                <Tab value="terminal" label="Terminal" />
+              </Tabs>
+
+              {/* Test Input Tab */}
+              {codeTestTab === 'editor' && (
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
+                  <Typography variant="caption" sx={{ color: '#808080', mb: 1 }}>
+                    Test Input (JSON)
+                  </Typography>
+                  <Editor
+                    height="200px"
+                    defaultLanguage="json"
+                    theme="vs-dark"
+                    value={testInputJson}
+                    onChange={(v) => setTestInputJson(v || '')}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 13,
+                      lineNumbers: 'off',
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                    }}
+                  />
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    startIcon={<PlayIcon />}
+                    onClick={runCodeTest}
+                    disabled={codeTestRunning}
+                    sx={{
+                      mt: 2,
+                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                      '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
+                    }}
+                  >
+                    {codeTestRunning ? 'Running Test...' : 'Run Test'}
+                  </Button>
+                </Box>
+              )}
+
+              {/* Output Tab */}
+              {codeTestTab === 'output' && (
+                <Box sx={{ flex: 1, p: 2, overflow: 'auto' }}>
+                  <Typography variant="caption" sx={{ color: '#808080', mb: 1, display: 'block' }}>
+                    Execution Output
+                  </Typography>
+                  {codeTestRunning && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                      <CircularProgress size={16} sx={{ color: '#10b981' }} />
+                      <Typography variant="body2" sx={{ color: '#10b981' }}>Running...</Typography>
+                    </Box>
+                  )}
+                  {codeTestOutput && (
+                    <Box sx={{ 
+                      p: 2, 
+                      borderRadius: 1, 
+                      bgcolor: 'rgba(52, 211, 153, 0.1)', 
+                      border: '1px solid rgba(52, 211, 153, 0.3)',
+                      fontFamily: 'monospace',
+                      fontSize: '0.85rem',
+                      color: '#34d399',
+                      whiteSpace: 'pre-wrap',
+                    }}>
+                      {codeTestOutput}
+                    </Box>
+                  )}
+                  {codeTestError && (
+                    <Box sx={{ 
+                      p: 2, 
+                      borderRadius: 1, 
+                      bgcolor: 'rgba(248, 113, 113, 0.1)', 
+                      border: '1px solid rgba(248, 113, 113, 0.3)',
+                      fontFamily: 'monospace',
+                      fontSize: '0.85rem',
+                      color: '#f87171',
+                      whiteSpace: 'pre-wrap',
+                    }}>
+                      {codeTestError}
+                    </Box>
+                  )}
+                  {!codeTestOutput && !codeTestError && !codeTestRunning && (
+                    <Typography variant="body2" sx={{ color: '#808080', fontStyle: 'italic' }}>
+                      Click "Run Test" to execute the code and see output here.
+                    </Typography>
+                  )}
+                </Box>
+              )}
+
+              {/* Terminal Tab */}
+              {codeTestTab === 'terminal' && (
+                <Box sx={{ 
+                  flex: 1, 
+                  p: 1, 
+                  overflow: 'auto', 
+                  background: '#0d1117',
+                  fontFamily: 'monospace',
+                  fontSize: '0.8rem',
+                }}>
+                  {terminalHistory.length === 0 ? (
+                    <Typography sx={{ color: '#808080', p: 1 }}>
+                      Terminal output will appear here...
+                    </Typography>
+                  ) : (
+                    terminalHistory.map((entry, idx) => (
+                      <Box key={idx} sx={{ py: 0.5, px: 1 }}>
+                        <Typography 
+                          component="pre" 
+                          sx={{ 
+                            m: 0,
+                            color: entry.type === 'input' ? '#58a6ff' : entry.type === 'error' ? '#f87171' : '#34d399',
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {entry.content}
+                        </Typography>
+                      </Box>
+                    ))
+                  )}
+                </Box>
+              )}
+            </Box>
+          </Box>
+
+          {/* Bottom Navigation */}
+          <Box sx={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            px: 2, 
+            py: 1.5,
+            background: '#252526',
+            borderTop: '1px solid #3c3c3c',
+          }}>
+            <Typography variant="caption" sx={{ color: '#808080' }}>
+              Lines: {codeDraft.split('\n').length} | Characters: {codeDraft.length}
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button 
+                variant="outlined" 
+                onClick={() => setActiveStep(0)}
+                sx={{ color: '#cccccc', borderColor: '#3c3c3c' }}
+              >
+                Back to Prompt
+              </Button>
+              <Button 
+                variant="contained" 
+                onClick={() => setActiveStep(2)} 
+                disabled={!code}
+                sx={{
+                  background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                  '&:hover': { background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' },
+                }}
+              >
+                Continue to Validation
+              </Button>
+            </Box>
           </Box>
         </Box>
       )}
@@ -3229,6 +3655,25 @@ export default function AgentCreationPage() {
           {deployInfo}
         </Alert>
       )}
+
+      {/* Memory Sidebar */}
+      <MemorySidebar
+        open={memorySidebarOpen}
+        onClose={() => setMemorySidebarOpen(false)}
+        sessionId={sessionId}
+        onReopenSession={(reopenSessionId, messages, reopenCode) => {
+          // Reopen a past session
+          setSessionId(reopenSessionId);
+          setThread(messages.map(m => ({
+            role: m.role as 'user' | 'assistant',
+            content: m.content,
+          })));
+          if (reopenCode) {
+            setCode(reopenCode);
+          }
+          setMemorySidebarOpen(false);
+        }}
+      />
     </Box>
   );
 }

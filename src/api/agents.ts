@@ -1686,7 +1686,218 @@ const agentsApi = {
     });
     return data;
   },
+
+  // ==================== Memory API ====================
+
+  // Get all memories for a session
+  getSessionMemories: async (sessionId: string): Promise<{
+    session_id: string;
+    user_id: string;
+    short_term: MemoryEntry[];
+    long_term: MemoryEntry[];
+    total_short_term: number;
+    total_long_term: number;
+  }> => {
+    const { data } = await api.get(`/api/memory/${sessionId}`);
+    return data;
+  },
+
+  // Get all memories for the current user
+  getAllUserMemories: async (): Promise<{
+    user_id: string;
+    short_term: MemoryEntry[];
+    long_term: MemoryEntry[];
+    sessions: SessionHistoryEntry[];
+  }> => {
+    const { data } = await api.get('/api/memory/user/all');
+    return data;
+  },
+
+  // Add short-term memory
+  addShortTermMemory: async (sessionId: string, content: string, importance: number = 0.5, tags?: string[]): Promise<{
+    status: string;
+    memory_type: string;
+    memory: MemoryEntry;
+  }> => {
+    const { data } = await api.post(`/api/memory/${sessionId}/short-term`, {
+      content,
+      importance,
+      tags,
+    });
+    return data;
+  },
+
+  // Add long-term memory
+  addLongTermMemory: async (sessionId: string, content: string, importance: number = 0.7, tags?: string[]): Promise<{
+    status: string;
+    memory_type: string;
+    memory: MemoryEntry;
+  }> => {
+    const { data } = await api.post(`/api/memory/${sessionId}/long-term`, {
+      content,
+      importance,
+      tags,
+    });
+    return data;
+  },
+
+  // Clear short-term memory for a session
+  clearShortTermMemory: async (sessionId: string): Promise<{
+    status: string;
+    message: string;
+  }> => {
+    const { data } = await api.delete(`/api/memory/${sessionId}/short-term`);
+    return data;
+  },
+
+  // Delete a specific long-term memory
+  deleteLongTermMemory: async (memoryId: string, sessionId?: string): Promise<{
+    status: string;
+    message: string;
+  }> => {
+    const { data } = await api.delete(`/api/memory/long-term/${memoryId}`, {
+      params: sessionId ? { session_id: sessionId } : undefined,
+    });
+    return data;
+  },
+
+  // Search memories
+  searchMemories: async (query: string, sessionId?: string, includeShortTerm: boolean = true, includeLongTerm: boolean = true, limit: number = 10): Promise<{
+    query: string;
+    results: MemoryEntry[];
+    count: number;
+  }> => {
+    const { data } = await api.post('/api/memory/search', {
+      query,
+      session_id: sessionId,
+      include_short_term: includeShortTerm,
+      include_long_term: includeLongTerm,
+      limit,
+    });
+    return data;
+  },
+
+  // Consolidate session memories to long-term
+  consolidateSessionMemory: async (sessionId: string, summary?: string): Promise<{
+    status: string;
+    consolidated_count: number;
+    session_id: string;
+    summary_added: boolean;
+  }> => {
+    const { data } = await api.post(`/api/memory/${sessionId}/consolidate`, null, {
+      params: summary ? { summary } : undefined,
+    });
+    return data;
+  },
+
+  // Get memory context for agent prompts
+  getMemoryContext: async (sessionId: string, maxTokens: number = 2000): Promise<{
+    session_id: string;
+    context: string;
+    max_tokens: number;
+  }> => {
+    const { data } = await api.get(`/api/memory/${sessionId}/context`, {
+      params: { max_tokens: maxTokens },
+    });
+    return data;
+  },
+
+  // Clear all user memories
+  clearAllUserMemories: async (): Promise<{
+    status: string;
+    message: string;
+  }> => {
+    const { data } = await api.delete('/api/memory/user/all');
+    return data;
+  },
+
+  // Promote a short-term memory to long-term
+  promoteToLongTerm: async (memoryId: string): Promise<{
+    status: string;
+    message: string;
+    memory: MemoryEntry;
+  }> => {
+    const { data } = await api.post(`/api/memory/promote/${memoryId}`);
+    return data;
+  },
+
+  // ==================== Session History API ====================
+
+  // Get session history for reopening past sessions
+  getSessionHistory: async (limit: number = 20): Promise<{
+    user_id: string;
+    sessions: SessionHistoryEntry[];
+    total: number;
+  }> => {
+    const { data } = await api.get('/api/memory/sessions', {
+      params: { limit },
+    });
+    return data;
+  },
+
+  // Get full session data for reopening
+  getSessionData: async (sessionId: string): Promise<SessionData | null> => {
+    try {
+      const { data } = await api.get(`/api/memory/sessions/${sessionId}`);
+      return data;
+    } catch (err: any) {
+      if (err.response?.status === 404) {
+        return null;
+      }
+      throw err;
+    }
+  },
+
+  // Save session data for later reopening
+  saveSessionData: async (
+    sessionId: string,
+    messages: Array<{ role: string; content: string }>,
+    code?: string,
+    plan?: Record<string, any>
+  ): Promise<{ status: string; session_id: string }> => {
+    const { data } = await api.post(`/api/memory/sessions/${sessionId}`, {
+      messages,
+      code,
+      plan,
+    });
+    return data;
+  },
 };
+
+// Memory Entry interface
+export interface MemoryEntry {
+  memory_id: string;
+  content: string;
+  memory_type: 'short_term' | 'long_term';
+  metadata: Record<string, any>;
+  created_at: string;
+  importance: number;
+  tags: string[];
+  access_count: number;
+  last_accessed: string;
+  expires_at?: string;
+  is_expired?: boolean;
+}
+
+// Session History Entry interface
+export interface SessionHistoryEntry {
+  session_id: string;
+  created_at: string;
+  last_activity: string;
+  message_count: number;
+  last_message: string;
+  title: string;
+}
+
+// Session Data interface for reopening
+export interface SessionData {
+  user_id: string;
+  session_id: string;
+  updated_at: string;
+  messages: Array<{ role: string; content: string }>;
+  code?: string;
+  plan?: Record<string, any>;
+}
 
 export default agentsApi;
 

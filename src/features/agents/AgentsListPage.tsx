@@ -90,14 +90,47 @@ ${JSON.stringify(requestBody, null, 2)}`;
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h5">Custom Agents</Typography>
+    <Box sx={{ p: 3, minHeight: '100vh', background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)' }}>
+      {/* Enterprise Page Header */}
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        mb: 4,
+        flexWrap: 'wrap',
+        gap: 2,
+      }}>
+        <Box>
+          <Typography 
+            variant="h4" 
+            sx={{ 
+              fontWeight: 700, 
+              color: '#1e293b',
+              fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+            }}
+          >
+            Agents Dictionary
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            View and manage all your deployed AI agents
+          </Typography>
+        </Box>
         <Button
           startIcon={<RefreshIcon />}
           onClick={loadAgents}
           disabled={loading}
-          variant="outlined"
+          variant="contained"
+          sx={{
+            borderRadius: 2.5,
+            background: 'linear-gradient(135deg, #3d5a80 0%, #5c7caa 100%)',
+            fontWeight: 600,
+            px: 3,
+            boxShadow: '0 4px 14px rgba(61, 90, 128, 0.4)',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #2d4a70 0%, #4c6c9a 100%)',
+              boxShadow: '0 6px 20px rgba(61, 90, 128, 0.5)',
+            },
+          }}
         >
           Refresh
         </Button>

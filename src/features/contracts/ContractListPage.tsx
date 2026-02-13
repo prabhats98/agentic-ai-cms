@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import { setContracts } from './contractsSlice';
@@ -34,7 +34,8 @@ import {
   Chip,
   Grid,
   Switch,
-  FormControlLabel
+  FormControlLabel,
+  useTheme
 } from '@mui/material';
 import { 
   CloudUpload as UploadIcon,
@@ -48,6 +49,7 @@ import {
 } from '@mui/icons-material';
 import { Snackbar, Alert as MuiAlert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { DarkModeContext } from '../../layouts/MainLayout';
 import styles from './ContractListPage.module.css';
 import ContractDetailsTabs from './ContractDetailsPage';
 import PipelineRecommendation from '../../components/PipelineRecommendation/PipelineRecommendation';
@@ -55,6 +57,8 @@ import PipelineRecommendation from '../../components/PipelineRecommendation/Pipe
 export const ContractListPage: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const { darkMode } = useContext(DarkModeContext);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedContracts, setSelectedContracts] = useState<string[]>([]);
@@ -755,16 +759,54 @@ export const ContractListPage: React.FC = () => {
   }
 
   return (
-    <div className={styles['contract-list-page']}>
-      <div className={styles['page-header']}>
-        <Typography variant="h4" component="h1">
-          Contract List
-        </Typography>
-        <div style={{ display: 'flex', gap: '12px' }}>
+    <div className={styles['contract-list-page']} style={{ 
+      background: darkMode 
+        ? 'transparent'
+        : 'transparent',
+    }}>
+      {/* Enterprise Page Header */}
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        mb: 4,
+        flexWrap: 'wrap',
+        gap: 2,
+      }}>
+        <Box>
+          <Typography 
+            variant="h4" 
+            component="h1"
+            sx={{ 
+              fontWeight: 700, 
+              color: darkMode ? '#f1f5f9' : '#1e293b',
+              fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+            }}
+          >
+            Contract List
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 0.5, color: darkMode ? '#94a3b8' : 'text.secondary' }}>
+            Manage and track all your contracts in one place
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
           <Button 
             variant="outlined" 
             startIcon={<ChatIcon />}
             onClick={() => navigate('/contract-creation')}
+            sx={{
+              borderRadius: 2.5,
+              borderWidth: 2,
+              borderColor: darkMode ? '#818cf8' : '#3d5a80',
+              color: darkMode ? '#818cf8' : '#3d5a80',
+              fontWeight: 600,
+              px: 3,
+              '&:hover': {
+                borderWidth: 2,
+                borderColor: darkMode ? '#a5b4fc' : '#3d5a80',
+                backgroundColor: darkMode ? 'rgba(129, 140, 248, 0.1)' : 'rgba(61, 90, 128, 0.08)',
+              },
+            }}
           >
             Create Contract
           </Button>
@@ -776,11 +818,30 @@ export const ContractListPage: React.FC = () => {
               setPendingUploadName(null);
               setUploadConfirmed(false);
             }}
+            sx={{
+              borderRadius: 2.5,
+              background: darkMode 
+                ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                : 'linear-gradient(135deg, #3d5a80 0%, #5c7caa 100%)',
+              fontWeight: 600,
+              px: 3,
+              boxShadow: darkMode 
+                ? '0 4px 14px rgba(102, 126, 234, 0.4)'
+                : '0 4px 14px rgba(61, 90, 128, 0.4)',
+              '&:hover': {
+                background: darkMode 
+                  ? 'linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%)'
+                  : 'linear-gradient(135deg, #2d4a70 0%, #4c6c9a 100%)',
+                boxShadow: darkMode 
+                  ? '0 6px 20px rgba(102, 126, 234, 0.5)'
+                  : '0 6px 20px rgba(61, 90, 128, 0.5)',
+              },
+            }}
           >
             Upload
           </Button>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       <Box sx={{ mb: 3 }}>
         <TextField
@@ -791,7 +852,7 @@ export const ContractListPage: React.FC = () => {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                {searching ? <Loader size="small" /> : <SearchIcon />}
+                {searching ? <Loader size="small" /> : <SearchIcon sx={{ color: darkMode ? '#94a3b8' : '#64748b' }} />}
               </InputAdornment>
             ),
             endAdornment: searchTerm && (
@@ -800,40 +861,188 @@ export const ContractListPage: React.FC = () => {
               </InputAdornment>
             ),
           }}
-          sx={{ maxWidth: 600 }}
+          sx={{ 
+            maxWidth: 600,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: 3,
+              backgroundColor: darkMode ? 'rgba(30, 41, 59, 0.8)' : '#fff',
+              backdropFilter: darkMode ? 'blur(10px)' : 'none',
+              color: darkMode ? '#f1f5f9' : 'inherit',
+              '& .MuiOutlinedInput-notchedOutline': {
+                borderColor: darkMode ? 'rgba(148, 163, 184, 0.3)' : 'rgba(0, 0, 0, 0.23)',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: darkMode ? '#818cf8' : '#3d5a80',
+              },
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                borderColor: darkMode ? '#818cf8' : '#3d5a80',
+                borderWidth: 2,
+              },
+            },
+            '& .MuiInputBase-input::placeholder': {
+              color: darkMode ? '#94a3b8' : '#64748b',
+              opacity: 1,
+            },
+          }}
         />
 
-        {/* Renewal Dashboard */}
-        <Box sx={{ mt: 3, p: 2, backgroundColor: '#f8f9fa', borderRadius: 2, border: '1px solid #e9ecef' }}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 2, textAlign: 'center', backgroundColor: '#fff' }}>
-                <Typography variant="h4" color="warning.main" sx={{ fontWeight: 'bold' }}>
-                  {contracts.filter(c => c.renewal_enabled && c.renewal_date && new Date(c.renewal_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)).length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Due for Renewal (30 days)
-                </Typography>
+        {/* Enterprise Stats Dashboard */}
+        <Box sx={{ mt: 4 }}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={6} md={4}>
+              <Paper 
+                sx={{ 
+                  p: 3, 
+                  borderRadius: 3,
+                  border: '1px solid',
+                  borderColor: darkMode ? 'rgba(251, 191, 36, 0.3)' : 'rgba(245, 158, 11, 0.3)',
+                  background: darkMode 
+                    ? 'linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%)'
+                    : 'linear-gradient(135deg, #ffffff 0%, #fffbeb 100%)',
+                  backdropFilter: darkMode ? 'blur(10px)' : 'none',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: darkMode 
+                      ? '0 12px 24px rgba(251, 191, 36, 0.2)'
+                      : '0 12px 24px rgba(245, 158, 11, 0.15)',
+                  },
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <Box>
+                    <Typography 
+                      variant="h3" 
+                      sx={{ 
+                        fontWeight: 700, 
+                        color: '#fbbf24',
+                        fontSize: { xs: '2rem', md: '2.5rem' },
+                        lineHeight: 1,
+                      }}
+                    >
+                      {contracts.filter(c => c.renewal_enabled && c.renewal_date && new Date(c.renewal_date) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)).length}
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, fontWeight: 500, color: darkMode ? '#94a3b8' : 'text.secondary' }}>
+                      Due for Renewal (30 days)
+                    </Typography>
+                  </Box>
+                  <Box sx={{ 
+                    width: 48, 
+                    height: 48, 
+                    borderRadius: 2, 
+                    background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 12px rgba(245, 158, 11, 0.3)',
+                  }}>
+                    <RefreshIcon sx={{ color: '#fff', fontSize: 24 }} />
+                  </Box>
+                </Box>
               </Paper>
             </Grid>
-            <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 2, textAlign: 'center', backgroundColor: '#fff' }}>
-                <Typography variant="h4" color="warning.main" sx={{ fontWeight: 'bold' }}>
-                  {contracts.filter(c => c.renewal_enabled && c.renewal_date && new Date(c.renewal_date) < new Date()).length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Overdue for Renewal
-                </Typography>
+            <Grid item xs={12} sm={6} md={4}>
+              <Paper 
+                sx={{ 
+                  p: 3, 
+                  borderRadius: 3,
+                  border: '1px solid',
+                  borderColor: darkMode ? 'rgba(248, 113, 113, 0.3)' : 'rgba(239, 68, 68, 0.3)',
+                  background: darkMode 
+                    ? 'linear-gradient(135deg, rgba(248, 113, 113, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%)'
+                    : 'linear-gradient(135deg, #ffffff 0%, #fef2f2 100%)',
+                  backdropFilter: darkMode ? 'blur(10px)' : 'none',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: darkMode 
+                      ? '0 12px 24px rgba(248, 113, 113, 0.2)'
+                      : '0 12px 24px rgba(239, 68, 68, 0.15)',
+                  },
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <Box>
+                    <Typography 
+                      variant="h3" 
+                      sx={{ 
+                        fontWeight: 700, 
+                        color: '#f87171',
+                        fontSize: { xs: '2rem', md: '2.5rem' },
+                        lineHeight: 1,
+                      }}
+                    >
+                      {contracts.filter(c => c.renewal_enabled && c.renewal_date && new Date(c.renewal_date) < new Date()).length}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontWeight: 500 }}>
+                      Overdue for Renewal
+                    </Typography>
+                  </Box>
+                  <Box sx={{ 
+                    width: 48, 
+                    height: 48, 
+                    borderRadius: 2, 
+                    background: 'linear-gradient(135deg, #ef4444 0%, #f87171 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 12px rgba(239, 68, 68, 0.3)',
+                  }}>
+                    <SettingsIcon sx={{ color: '#fff', fontSize: 24 }} />
+                  </Box>
+                </Box>
               </Paper>
             </Grid>
-            <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 2, textAlign: 'center', backgroundColor: '#fff' }}>
-                <Typography variant="h4" color="success.main" sx={{ fontWeight: 'bold' }}>
-                  {contracts.filter(c => c.renewal_enabled).length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Total Renewal Enabled
-                </Typography>
+            <Grid item xs={12} sm={6} md={4}>
+              <Paper 
+                sx={{ 
+                  p: 3, 
+                  borderRadius: 3,
+                  border: '1px solid',
+                  borderColor: darkMode ? 'rgba(52, 211, 153, 0.3)' : 'rgba(16, 185, 129, 0.3)',
+                  background: darkMode 
+                    ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%)'
+                    : 'linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%)',
+                  backdropFilter: darkMode ? 'blur(10px)' : 'none',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: darkMode 
+                      ? '0 12px 24px rgba(52, 211, 153, 0.2)'
+                      : '0 12px 24px rgba(16, 185, 129, 0.15)',
+                  },
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <Box>
+                    <Typography 
+                      variant="h3" 
+                      sx={{ 
+                        fontWeight: 700, 
+                        color: '#34d399',
+                        fontSize: { xs: '2rem', md: '2.5rem' },
+                        lineHeight: 1,
+                      }}
+                    >
+                      {contracts.filter(c => c.renewal_enabled).length}
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, fontWeight: 500, color: darkMode ? '#94a3b8' : 'text.secondary' }}>
+                      Total Renewal Enabled
+                    </Typography>
+                  </Box>
+                  <Box sx={{ 
+                    width: 48, 
+                    height: 48, 
+                    borderRadius: 2, 
+                    background: 'linear-gradient(135deg, #10b981 0%, #34d399 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+                  }}>
+                    <ViewIcon sx={{ color: '#fff', fontSize: 24 }} />
+                  </Box>
+                </Box>
               </Paper>
             </Grid>
           </Grid>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, createContext, useContext, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Drawer,
@@ -20,7 +20,11 @@ import {
   ListItemAvatar,
   Avatar,
   Chip,
-  Tooltip
+  Tooltip,
+  ThemeProvider,
+  createTheme,
+  CssBaseline,
+  Switch,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -42,6 +46,8 @@ import GavelIcon from '@mui/icons-material/Gavel';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import ViewListIcon from '@mui/icons-material/ViewList';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
 import ChatModal from '../components/ChatModal';
 import { notificationsWebSocket } from '../services/websocket';
 import styles from './MainLayout.module.css';
@@ -67,11 +73,11 @@ const navItems: Array<
   | { label: string; icon: React.ReactNode; type: 'action' }
 > = [
   { label: 'Contracts', icon: <DescriptionIcon />, path: '/contracts', type: 'nav' },
+  { label: 'Agents Dictionary', icon: <ViewListIcon />, path: '/agents-list', type: 'nav' },
+  { label: 'Agentic Workflow Builder', icon: <AccountTreeIcon />, path: '/pipeline-builder', type: 'nav' },
   { label: 'Contract Creation', icon: <ChatBubbleOutlineIcon />, path: '/contract-creation', type: 'nav' },
-  { label: 'Pipeline Builder', icon: <AccountTreeIcon />, path: '/pipeline-builder', type: 'nav' },
   { label: 'Agentic Pipelines', icon: <AccountTreeIcon />, path: '/agentic-pipelines', type: 'nav' },
   { label: 'Agent Creation', icon: <SmartToyIcon />, path: '/agents', type: 'nav' },
-  { label: 'Agents List', icon: <ViewListIcon />, path: '/agents-list', type: 'nav' },
   { label: 'Validation Rules', icon: <GavelIcon />, path: '/validation-rules', type: 'nav' },
   { label: 'Clauses', icon: <LibraryBooksIcon />, path: '/clauses', type: 'nav' },
   { label: 'Taxonomies', icon: <CategoryIcon />, path: '/taxonomies', type: 'nav' },
@@ -79,12 +85,40 @@ const navItems: Array<
   { label: 'Chat', icon: <ChatBubbleOutlineIcon />, type: 'action' },
 ];
 
-// Agent symbol component
-const AgentSymbol = ({ size = 40, color = '#2B3A8B' }: { size?: number; color?: string }) => (
-  <SmartToyIcon sx={{ fontSize: size, color, filter: 'drop-shadow(0 2px 6px rgba(43,58,139,0.10))' }} />
+// KR Elixir Technology Logo component - uses the full logo image
+const KRELogo = ({ size = 40, compact = false }: { size?: number; compact?: boolean }) => (
+  <Box
+    component="img"
+    src="/kre-logo.svg"
+    alt="KR Elixir Technology"
+    sx={{
+      height: size,
+      width: compact ? size : 'auto',
+      objectFit: 'contain',
+    }}
+  />
 );
-const SIDEBAR_WIDTH = 220;
-const SIDEBAR_MINI_WIDTH = 64;
+
+// Galaxy background styles for dark mode
+const galaxyBackgroundDark = `
+  radial-gradient(ellipse at 20% 80%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
+  radial-gradient(ellipse at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+  radial-gradient(ellipse at 40% 40%, rgba(139, 92, 246, 0.1) 0%, transparent 40%),
+  radial-gradient(ellipse at 60% 60%, rgba(168, 85, 247, 0.1) 0%, transparent 40%),
+  linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)
+`;
+
+const galaxyBackgroundLight = `
+  radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+  radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+  radial-gradient(ellipse at 40% 40%, rgba(168, 85, 247, 0.05) 0%, transparent 40%),
+  linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)
+`;
+
+// Theme context for dark/light mode - exported for use in child components
+export const DarkModeContext = createContext({ darkMode: false, toggleDarkMode: () => {} });
+const SIDEBAR_WIDTH = 260;
+const SIDEBAR_MINI_WIDTH = 72;
 
 export default function MainLayout() {
   const location = useLocation();
@@ -94,7 +128,13 @@ export default function MainLayout() {
   const [chatOpen, setChatOpen] = React.useState(false);
   const [notifAnchorEl, setNotifAnchorEl] = React.useState<null | HTMLElement>(null);
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [darkMode, setDarkMode] = useState(false);
   const notifOpen = Boolean(notifAnchorEl);
+
+  // Toggle dark/light mode
+  const toggleDarkMode = () => {
+    setDarkMode(prev => !prev);
+  };
 
   console.log('[MainLayout] Rendering, location:', location.pathname);
 
@@ -336,99 +376,239 @@ export default function MainLayout() {
     }).length;
   };
 
+  // Sidebar gradient colors based on dark/light mode - Galaxy theme
+  const sidebarBg = darkMode 
+    ? 'linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%)'
+    : 'linear-gradient(180deg, #3d5a80 0%, #5c7caa 50%, #4a6fa5 100%)';
+
   const drawer = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff', borderRight: '1px solid #f0f0f0', width: sidebarMini ? SIDEBAR_MINI_WIDTH : SIDEBAR_WIDTH, transition: 'width 0.2s' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 80, p: 2, justifyContent: sidebarMini ? 'center' : 'space-between' }}>
+    <Box 
+      sx={{ 
+        height: '100%', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        background: sidebarBg,
+        borderRight: 'none', 
+        width: sidebarMini ? SIDEBAR_MINI_WIDTH : SIDEBAR_WIDTH, 
+        transition: 'all 0.3s ease',
+        boxShadow: '4px 0 20px rgba(0,0,0,0.15)',
+      }}
+    >
+      {/* Logo Section */}
+      <Box 
+        sx={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          minHeight: 72, 
+          p: 2, 
+          justifyContent: sidebarMini ? 'center' : 'space-between',
+          borderBottom: '1px solid rgba(255,255,255,0.15)',
+        }}
+      >
         <Link to="/contracts" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-          <AgentSymbol size={40} />
+          <KRELogo size={38} />
         </Link>
-        {!isMobile && (
-          <IconButton size="small" onClick={() => setSidebarMini(m => !m)} sx={{ ml: sidebarMini ? 0 : 1 }}>
-            {sidebarMini ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+        {!isMobile && !sidebarMini && (
+          <IconButton 
+            size="small" 
+            onClick={() => setSidebarMini(m => !m)} 
+            sx={{ 
+              ml: 1, 
+              color: 'rgba(255,255,255,0.7)',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' }
+            }}
+          >
+            <ChevronLeftIcon />
+          </IconButton>
+        )}
+        {!isMobile && sidebarMini && (
+          <IconButton 
+            size="small" 
+            onClick={() => setSidebarMini(m => !m)} 
+            sx={{ 
+              color: 'rgba(255,255,255,0.7)',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' }
+            }}
+          >
+            <ChevronRightIcon />
           </IconButton>
         )}
       </Box>
-      <List sx={{ flexGrow: 1 }}>
+      
+      {/* Navigation Items */}
+      <List sx={{ flexGrow: 1, py: 2 }}>
         {navItems.map((item, idx) => (
           item.type === 'nav' && 'path' in item ? (
-            <ListItemButton
-              key={item.label}
-              component={Link}
-              to={item.path}
-              selected={location.pathname.startsWith(item.path)}
-              onClick={() => setMobileOpen(false)}
-              sx={{
-                borderRadius: 2,
-                mx: 1,
-                my: 0.5,
-                position: 'relative',
-                backgroundColor: location.pathname.startsWith(item.path) ? 'rgba(43, 58, 139, 0.08)' : 'inherit',
-                fontWeight: location.pathname.startsWith(item.path) ? 600 : 400,
-                '&:hover': {
-                  backgroundColor: 'rgba(43, 58, 139, 0.12)',
-                },
-                '&::before': location.pathname.startsWith(item.path)
-                  ? {
-                      content: '""',
-                      position: 'absolute',
-                      left: 0,
-                      top: 8,
-                      bottom: 8,
-                      width: 4,
-                      borderRadius: 2,
-                      background: '#2B3A8B',
-                    }
-                  : {},
-                justifyContent: sidebarMini ? 'center' : 'flex-start',
-                px: sidebarMini ? 1 : 2,
-                transition: 'all 0.2s',
-              }}
+            <Tooltip 
+              key={item.label} 
+              title={sidebarMini ? item.label : ''} 
+              placement="right"
+              arrow
             >
-              <ListItemIcon sx={{ minWidth: 36, justifyContent: 'center' }}>{item.icon}</ListItemIcon>
-              {!sidebarMini && <ListItemText primary={item.label} />}
-            </ListItemButton>
+              <ListItemButton
+                component={Link}
+                to={item.path}
+                selected={location.pathname.startsWith(item.path)}
+                onClick={() => setMobileOpen(false)}
+                sx={{
+                  borderRadius: '12px',
+                  mx: 1.5,
+                  my: 0.5,
+                  py: 1.2,
+                  position: 'relative',
+                  color: location.pathname.startsWith(item.path) ? '#fff' : 'rgba(255,255,255,0.7)',
+                  background: location.pathname.startsWith(item.path) 
+                    ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' 
+                    : 'transparent',
+                  boxShadow: location.pathname.startsWith(item.path) 
+                    ? '0 4px 15px rgba(102, 126, 234, 0.4)' 
+                    : 'none',
+                  '&:hover': {
+                    background: location.pathname.startsWith(item.path) 
+                      ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                      : 'rgba(255,255,255,0.08)',
+                    color: '#fff',
+                  },
+                  justifyContent: sidebarMini ? 'center' : 'flex-start',
+                  px: sidebarMini ? 1.5 : 2,
+                  transition: 'all 0.3s ease',
+                }}
+              >
+                <ListItemIcon 
+                  sx={{ 
+                    minWidth: sidebarMini ? 0 : 40, 
+                    justifyContent: 'center',
+                    color: 'inherit',
+                  }}
+                >
+                  {item.icon}
+                </ListItemIcon>
+                {!sidebarMini && (
+                  <ListItemText 
+                    primary={item.label} 
+                    primaryTypographyProps={{
+                      fontSize: '0.875rem',
+                      fontWeight: location.pathname.startsWith(item.path) ? 600 : 500,
+                      letterSpacing: '0.02em',
+                    }}
+                  />
+                )}
+              </ListItemButton>
+            </Tooltip>
           ) : item.type === 'action' ? (
             <React.Fragment key={item.label}>
-              <Divider sx={{ my: 1, mx: 2 }} />
-              <ListItemButton
-                onClick={() => setChatOpen(true)}
-                sx={{ borderRadius: 2 }}
-              >
-                <ListItemIcon sx={{ minWidth: 36, justifyContent: 'center' }}>{item.icon}</ListItemIcon>
-                {!sidebarMini && <ListItemText primary={item.label} />}
-              </ListItemButton>
+              <Divider sx={{ my: 2, mx: 2, borderColor: 'rgba(255,255,255,0.1)' }} />
+              <Tooltip title={sidebarMini ? item.label : ''} placement="right" arrow>
+                <ListItemButton
+                  onClick={() => setChatOpen(true)}
+                  sx={{ 
+                    borderRadius: '12px',
+                    mx: 1.5,
+                    py: 1.2,
+                    color: 'rgba(255,255,255,0.7)',
+                    '&:hover': {
+                      background: 'rgba(255,255,255,0.08)',
+                      color: '#fff',
+                    },
+                    justifyContent: sidebarMini ? 'center' : 'flex-start',
+                    px: sidebarMini ? 1.5 : 2,
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: sidebarMini ? 0 : 40, justifyContent: 'center', color: 'inherit' }}>
+                    {item.icon}
+                  </ListItemIcon>
+                  {!sidebarMini && <ListItemText primary={item.label} />}
+                </ListItemButton>
+              </Tooltip>
             </React.Fragment>
           ) : null
         ))}
       </List>
+      
+      {/* Footer branding */}
+      {!sidebarMini && (
+        <Box sx={{ p: 2, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <Typography 
+            variant="caption" 
+            sx={{ 
+              color: 'rgba(255,255,255,0.4)', 
+              display: 'block', 
+              textAlign: 'center',
+              fontSize: '0.7rem',
+            }}
+          >
+            Powered by KRE AI
+          </Typography>
+        </Box>
+      )}
     </Box>
   );
 
   return (
+    <DarkModeContext.Provider value={{ darkMode, toggleDarkMode }}>
     <div className={styles.root}>
       <AppBar
         position="fixed"
         color="default"
-        elevation={1}
+        elevation={0}
         sx={{
-          background: '#fff',
-          color: '#222',
-          boxShadow: '0 2px 8px 0 rgba(43,58,139,0.04)',
-          borderBottom: '1px solid #f0f0f0',
-          minHeight: 64,
-          height: 64,
+          background: darkMode 
+            ? 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)'
+            : 'linear-gradient(135deg, #3d5a80 0%, #5c7caa 100%)',
+          color: '#fff',
+          boxShadow: darkMode 
+            ? '0 4px 20px rgba(48, 43, 99, 0.5)'
+            : '0 4px 20px rgba(61, 90, 128, 0.3)',
+          minHeight: 72,
+          height: 72,
           justifyContent: 'center',
           zIndex: 1201,
         }}
       >
-        <Toolbar sx={{ minHeight: 64, height: 64, display: 'flex', justifyContent: 'space-between' }}>
+        <Toolbar sx={{ minHeight: 72, height: 72, display: 'flex', justifyContent: 'space-between' }}>
           {isMobile && (
-            <IconButton edge="start" color="inherit" aria-label="menu" onClick={() => setMobileOpen(true)}>
+            <IconButton edge="start" sx={{ color: '#fff' }} aria-label="menu" onClick={() => setMobileOpen(true)}>
               <MenuIcon />
             </IconButton>
           )}
+          {/* Left side - Logo */}
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <AgentSymbol size={48} />
+            <KRELogo size={38} />
+          </Box>
+          
+          {/* Center - Title and Tagline */}
+          <Box sx={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center',
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+          }}>
+            <Typography 
+              variant="h5" 
+              sx={{ 
+                fontWeight: 700, 
+                color: '#fff',
+                letterSpacing: '-0.5px',
+                lineHeight: 1.2,
+                textShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                fontSize: { xs: '1rem', sm: '1.25rem', md: '1.5rem' },
+              }}
+            >
+              Contract Management Engine
+            </Typography>
+            <Typography 
+              variant="caption" 
+              sx={{ 
+                color: 'rgba(255,255,255,0.85)',
+                fontWeight: 500,
+                letterSpacing: '0.5px',
+                fontSize: { xs: '0.6rem', sm: '0.7rem', md: '0.75rem' },
+              }}
+            >
+              Next-Gen AI Contract Automation
+            </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <Tooltip 
@@ -448,43 +628,61 @@ export default function MainLayout() {
               placement="bottom"
             >
               <IconButton
-                color="primary"
                 aria-label="Notifications"
                 onClick={(e) => setNotifAnchorEl(e.currentTarget)}
                 sx={{ 
-                  background: 'rgba(43, 58, 139, 0.08)', 
+                  color: '#fff',
+                  background: 'rgba(255, 255, 255, 0.15)', 
+                  backdropFilter: 'blur(10px)',
                   '&:hover': { 
-                    background: 'rgba(43, 58, 139, 0.16)',
+                    background: 'rgba(255, 255, 255, 0.25)',
                     transform: 'scale(1.05)'
                   }, 
                   mr: 1,
                   transition: 'all 0.2s ease'
                 }}
               >
-                              <Badge 
-                badgeContent={getUnreadCount() || undefined} 
-                color="error" 
-                variant={getUnreadCount() > 0 ? 'standard' : 'standard'}
-                max={99}
-                invisible={getUnreadCount() === 0}
-              >
-                <NotificationsNoneIcon sx={{ fontSize: 26 }} />
-              </Badge>
+                <Badge 
+                  badgeContent={getUnreadCount() || undefined} 
+                  color="error" 
+                  max={99}
+                  invisible={getUnreadCount() === 0}
+                >
+                  <NotificationsNoneIcon sx={{ fontSize: 24, color: '#fff' }} />
+                </Badge>
               </IconButton>
             </Tooltip>
-          <IconButton
-            color="primary"
-            onClick={handleLogout}
-            aria-label="Logout"
-            sx={{
-              background: 'rgba(43, 58, 139, 0.08)',
-              '&:hover': { background: 'rgba(43, 58, 139, 0.16)' },
-              ml: 1,
-              transition: 'background 0.2s',
-            }}
-          >
-            <ExitToAppIcon sx={{ fontSize: 30 }} />
-          </IconButton>
+            {/* Dark/Light Mode Toggle */}
+            <Tooltip title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+              <IconButton
+                onClick={toggleDarkMode}
+                aria-label="Toggle dark mode"
+                sx={{
+                  color: '#fff',
+                  background: 'rgba(255, 255, 255, 0.15)',
+                  backdropFilter: 'blur(10px)',
+                  '&:hover': { background: 'rgba(255, 255, 255, 0.25)' },
+                  ml: 1,
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                {darkMode ? <LightModeIcon sx={{ fontSize: 22 }} /> : <DarkModeIcon sx={{ fontSize: 22 }} />}
+              </IconButton>
+            </Tooltip>
+            <IconButton
+              onClick={handleLogout}
+              aria-label="Logout"
+              sx={{
+                color: '#fff',
+                background: 'rgba(255, 255, 255, 0.15)',
+                backdropFilter: 'blur(10px)',
+                '&:hover': { background: 'rgba(255, 255, 255, 0.25)' },
+                ml: 1,
+                transition: 'all 0.2s ease',
+              }}
+            >
+              <ExitToAppIcon sx={{ fontSize: 24 }} />
+            </IconButton>
           </Box>
         </Toolbar>
       </AppBar>
@@ -654,8 +852,26 @@ export default function MainLayout() {
           >
             {drawer}
           </Drawer>
-          <Box sx={{ flexGrow: 1 }}>
-            <main className={styles.main} style={{ marginTop: 32 }}>
+          <Box 
+            sx={{ 
+              flexGrow: 1,
+              background: darkMode ? galaxyBackgroundDark : galaxyBackgroundLight,
+              minHeight: '100vh',
+              position: 'relative',
+              '&::before': darkMode ? {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")',
+                opacity: 0.03,
+                pointerEvents: 'none',
+              } : {},
+            }}
+          >
+            <main className={styles.main} style={{ marginTop: 32, position: 'relative', zIndex: 1 }}>
               <Outlet />
               <ChatModal open={chatOpen} onClose={() => setChatOpen(false)} apiEndpoint="/chat/global" title="AI Knowledge Assistant" subtitle="Ask questions about contracts, clauses, and more." />
             </main>
@@ -663,5 +879,6 @@ export default function MainLayout() {
         </>
       )}
     </div>
+    </DarkModeContext.Provider>
   );
 } 

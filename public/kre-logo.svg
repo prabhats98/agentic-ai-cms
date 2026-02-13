@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="60" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- KR Elixir Technology Logo -->
+  <defs>
+    <linearGradient id="hexGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3d5a80"/>
+      <stop offset="100%" style="stop-color:#1a2f4a"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- KR Text with circuit pattern style -->
+  <text x="5" y="38" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#3d5a80" letter-spacing="-1">KR</text>
+  
+  <!-- Elixir Text -->
+  <text x="55" y="38" font-family="Arial, sans-serif" font-size="28" font-weight="500" fill="#3d5a80" font-style="italic" letter-spacing="0">Elixir</text>
+  
+  <!-- Hexagon cluster (top right) -->
+  <polygon points="155,8 162,4 169,8 169,16 162,20 155,16" fill="#3d5a80"/>
+  <polygon points="170,8 177,4 184,8 184,16 177,20 170,16" fill="#1a2f4a"/>
+  <polygon points="162,18 169,14 176,18 176,26 169,30 162,26" fill="#3d5a80" fill-opacity="0.7"/>
+  <polygon points="177,18 184,14 191,18 191,26 184,30 177,26" fill="#3d5a80"/>
+  <polygon points="169,28 176,24 183,28 183,36 176,40 169,36" fill="none" stroke="#3d5a80" stroke-width="1.5"/>
+  
+  <!-- TECHNOLOGY text -->
+  <text x="55" y="52" font-family="Arial, sans-serif" font-size="10" font-weight="500" fill="#64748b" letter-spacing="3">TECHNOLOGY</text>
+</svg>
