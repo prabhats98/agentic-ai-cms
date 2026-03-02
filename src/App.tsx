@@ -14,6 +14,7 @@ import PipelineBuilderPage from "./features/pipeline-builder/PipelineBuilderPage
 import AgenticPipelinesPage from "./features/pipeline-builder/AgenticPipelinesPage";
 import AgentCreationPage from "./features/agents/AgentCreationPage";
 import AgentsListPage from "./features/agents/AgentsListPage";
+import MCPPage from "./features/mcp/MCPPage";
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 
 // Wrapper component to extract id from URL params
@@ -78,6 +79,10 @@ export default function App() {
         <Route
           path="agents-list"
           element={<ProtectedRoute><AgentsListPage /></ProtectedRoute>}
+        />
+        <Route
+          path="mcp"
+          element={<ProtectedRoute><MCPPage /></ProtectedRoute>}
         />
         <Route path="*" element={<Navigate to="contracts" />} />
       </Route>

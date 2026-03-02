@@ -25,6 +25,11 @@ export default function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  // Local credentials for development/testing
+  const LOCAL_CREDENTIALS = [
+    { email: 'adminuser@gmail.com', password: 'adminuser', role: 'admin' as const },
+  ];
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -43,6 +48,15 @@ export default function LoginPage() {
       navigate('/contracts');
     } catch (err) {
       console.error('Login failed', err);
+      // Fallback: check local credentials for local development
+      const localMatch = LOCAL_CREDENTIALS.find(
+        (c) => c.email === username.trim().toLowerCase() && c.password === password
+      );
+      if (localMatch) {
+        dispatch(setAuthenticated({ isAuthenticated: true, role: localMatch.role }));
+        navigate('/contracts');
+        return;
+      }
       const code = (err as any)?.code as string | undefined;
       switch (code) {
         case 'auth/invalid-email':
